@@ -3,55 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sehrli 2027 — Interaktiv Archa</title>
+  <title>Sehrli 2027 — Interaktiv Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #071226;
+      background: radial-gradient(circle at top, #10254a 0%, #071226 65%, #040b18 100%);
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding-bottom: 84px;
+      overflow-x: hidden;
     }
-    .scene {
-      position: relative;
-      width: 100%;
-      max-width: 440px;
-      aspect-ratio: 9 / 16;
-      background: url('./assets/tree_scene.jpg') center/cover no-repeat;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
-    }
-    canvas#snow {
-      position: absolute;
+    canvas#bgSnow {
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 4;
+      z-index: 1;
     }
-    .header {
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    /* Top Live Stats & Countdown Banner */
+    .top-bar {
+      background: linear-gradient(135deg, rgba(255,215,110,0.16), rgba(90,220,255,0.12));
+      border: 1px solid rgba(255,218,120,0.35);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #d6e7ff;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #86efac;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cd-box {
+      background: rgba(5, 14, 34, 0.65);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 6px 4px;
+    }
+    .cd-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffe28a;
+      line-height: 1.1;
+    }
+    .cd-lbl {
+      font-size: 10px;
+      color: #9ec0e8;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      padding: 5px;
+      border-radius: 15px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #bcd3f0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f5c352, #df8e22);
+      color: #151515;
+      box-shadow: 0 4px 14px rgba(245,195,82,0.35);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* TAB 1: Interactive Tree */
+    .scene {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 15;
+      border-radius: 22px;
+      background: url('./assets/tree_scene.jpg') center/cover no-repeat;
+      overflow: hidden;
+      border: 1px solid rgba(255,215,120,0.35);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+    }
+    .scene-head {
       position: absolute;
       top: 0; left: 0; right: 0;
-      padding: 16px 14px 28px;
+      padding: 14px 12px 24px;
       text-align: center;
-      background: linear-gradient(180deg, rgba(6,14,35,0.86) 0%, rgba(6,14,35,0) 100%);
-      z-index: 5;
+      background: linear-gradient(180deg, rgba(6,14,35,0.85) 0%, rgba(6,14,35,0) 100%);
+      z-index: 4;
     }
-    .header h1 {
-      font-size: 20px;
-      color: #ffe49c;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
-    }
-    .header p {
-      margin-top: 4px;
-      font-size: 13px;
-      color: #cfe6ff;
-    }
+    .scene-head h2 { font-size: 18px; color: #ffe49c; }
+    .scene-head p { font-size: 12px; color: #cfe6ff; margin-top: 3px; }
     .ornament {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -60,93 +154,304 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: transform 0.2s ease;
-      animation: sway 3.4s ease-in-out infinite;
+      animation: sway 3.2s ease-in-out infinite;
     }
-    .ornament:active { transform: translate(-50%, -50%) scale(1.18); }
-    .ornament img {
-      width: 44px;
-      height: 44px;
-      object-fit: contain;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55));
-    }
+    .ornament img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6)); }
     .ornament span {
-      margin-top: 2px;
-      font-size: 10px;
-      font-weight: 700;
-      background: rgba(8, 18, 42, 0.82);
-      color: #ffe8a8;
-      padding: 1px 6px;
-      border-radius: 9px;
-      white-space: nowrap;
+      margin-top: 2px; font-size: 10px; font-weight: 700;
+      background: rgba(8,18,42,0.85); color: #ffe8a8;
+      padding: 1px 6px; border-radius: 9px; white-space: nowrap;
     }
     .light {
-      position: absolute;
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      z-index: 2;
-      animation: twinkle 1.8s ease-in-out infinite alternate;
+      position: absolute; width: 9px; height: 9px; border-radius: 50%; z-index: 2;
+      animation: twinkle 1.7s ease-in-out infinite alternate;
     }
-    @keyframes twinkle {
-      from { opacity: 0.25; transform: scale(0.75); }
-      to { opacity: 1; transform: scale(1.25); }
+    @keyframes twinkle { from { opacity: 0.25; transform: scale(0.75); } to { opacity: 1; transform: scale(1.25); } }
+    @keyframes sway { 0%,100% { transform: translate(-50%,-50%) rotate(-3deg); } 50% { transform: translate(-50%,-50%) rotate(3deg); } }
+
+    /* TAB 2: Animated Greeting Card Creator */
+    .card-box {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    @keyframes sway {
-      0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); }
-      50% { transform: translate(-50%, -50%) rotate(3deg); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #b9d4f5; margin-bottom: 5px; font-weight: 600; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: rgba(6,15,34,0.75);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
     }
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 10, 26, 0.78);
-      display: none;
+    .field input:focus, .field textarea:focus { border-color: #f5c352; }
+    .style-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .style-pill {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(6,15,34,0.6);
+      color: #d7e7ff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .style-pill.active { border-color: #f5c352; background: rgba(245,195,82,0.22); color: #ffe49c; }
+
+    /* Animated 3D Envelope Preview */
+    .env-stage {
+      perspective: 900px;
+      height: 245px;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 20;
+      position: relative;
+      margin: 12px 0;
+    }
+    .envelope {
+      position: relative;
+      width: 280px;
+      height: 175px;
+      background: linear-gradient(145deg, #8b1d2c, #5e101b);
+      border-radius: 12px;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,215,120,0.45);
+      cursor: pointer;
+    }
+    .env-flap {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 92px;
+      background: linear-gradient(160deg, #a62436, #6e1320);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(.4,0,.2,1);
+      z-index: 5;
+    }
+    .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+    .wax-seal {
+      position: absolute;
+      top: 66px; left: 50%;
+      transform: translateX(-50%);
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe082, #c98a1c);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      z-index: 6;
+      transition: all 0.45s ease;
+    }
+    .envelope.open .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.3); }
+    .letter-card {
+      position: absolute;
+      left: 14px; right: 14px; bottom: 12px;
+      height: 155px;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(.2,.8,.2,1);
+      z-index: 3;
+      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .letter-card.classic { background: #fbf6ea; color: #4a352c; border: 2px solid #cfa34a; }
+    .letter-card.cute { background: linear-gradient(180deg, #dff1ff, #f7fbff); color: #203b66; border: 2px solid #7ab5e8; }
+    .letter-card.minimal { background: #103828; color: #f4ebd4; border: 2px solid #d9b664; }
+    .envelope.open .letter-card { transform: translateY(-78px) scale(1.06); z-index: 7; box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
+    .letter-card h3 { font-size: 15px; margin-bottom: 6px; }
+    .letter-card p { font-size: 12px; line-height: 1.35; }
+    .letter-card small { display: block; margin-top: 8px; font-weight: 700; opacity: 0.85; font-size: 11px; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f5c352, #df8e22);
+      color: #161616;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255,215,120,0.45);
+      border-radius: 12px;
+      background: rgba(255,215,120,0.12);
+      color: #ffe49c;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* TAB 3: Vertical Scheduled Recipients List */
+    .sched-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sched-item {
+      background: linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,218,120,0.28);
+      border-radius: 16px;
+      padding: 13px 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sched-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sched-name { font-size: 15px; font-weight: 800; color: #ffe49c; }
+    .sched-badge {
+      font-size: 11px; font-weight: 700;
+      background: rgba(56,189,248,0.2);
+      border: 1px solid rgba(56,189,248,0.45);
+      color: #bae6fd;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .sched-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: #cde0f8;
+    }
+    .sched-wish { font-size: 12px; color: #e2eeff; opacity: 0.9; font-style: italic; }
+    .sched-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .sched-actions button {
+      flex: 1; padding: 7px; border-radius: 9px; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-del { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .btn-sync { background: rgba(34,197,94,0.24); color: #86efac; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(4,10,26,0.8);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 30;
     }
     .modal-bg.open { display: flex; }
     .modal {
       background: linear-gradient(160deg, #10254a, #0b1c36);
-      border: 1px solid rgba(255, 220, 120, 0.45);
-      border-radius: 20px;
-      padding: 22px;
-      width: 100%;
-      max-width: 340px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,220,120,0.45);
+      border-radius: 20px; padding: 22px; width: 100%; max-width: 340px; text-align: center;
     }
     .modal img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 10px; }
     .modal h2 { font-size: 18px; color: #ffe49c; margin-bottom: 8px; }
     .modal p { font-size: 14px; line-height: 1.5; color: #e2eeff; margin-bottom: 16px; }
-    .modal button {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, #f3c253, #e69d2c);
-      color: #161616;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
-  <div class="scene" id="scene">
-    <div class="header">
-      <h1 id="treeTitle">🎄 Sehrli 2027 Archasi</h1>
-      <p id="countdown">⏳ 31-dekabr 00:00 (Toshkent) da tilaklar ochiladi</p>
+  <canvas id="bgSnow"></canvas>
+
+  <div class="app">
+    <!-- TOP LIVE USER COUNT + NEW YEAR COUNTDOWN -->
+    <div class="top-bar">
+      <div class="top-row">
+        <span>🎄 Yangi 2027-yilgacha</span>
+        <span class="live-pill"><span class="dot"></span> <span id="userCount">1</span> foydalanuvchi</span>
+      </div>
+      <div class="countdown-grid">
+        <div class="cd-box"><div class="cd-val" id="cdDays">00</div><div class="cd-lbl">Kun</div></div>
+        <div class="cd-box"><div class="cd-val" id="cdHours">00</div><div class="cd-lbl">Soat</div></div>
+        <div class="cd-box"><div class="cd-val" id="cdMins">00</div><div class="cd-lbl">Daqiqa</div></div>
+        <div class="cd-box"><div class="cd-val" id="cdSecs">00</div><div class="cd-lbl">Soniya</div></div>
+      </div>
     </div>
-    <canvas id="snow"></canvas>
+
+    <!-- NAVIGATION TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tree', this)">🎄 Archa</button>
+      <button class="tab-btn" onclick="switchTab('card', this)">💌 Otkritka</button>
+      <button class="tab-btn" onclick="switchTab('sched', this)">📅 Reja (<span id="schedCnt">0</span>)</button>
+    </div>
+
+    <!-- PANEL 1: INTERACTIVE TREE -->
+    <div id="panel-tree" class="panel active">
+      <div class="scene" id="scene">
+        <div class="scene-head">
+          <h2 id="treeTitle">🎄 Sehrli 2027 Archasi</h2>
+          <p id="treeSub">O'yinchoqni bosing — tilak 31-dekabrda ochiladi</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: ANIMATED POSTCARD & SCHEDULE CREATOR -->
+    <div id="panel-card" class="panel">
+      <div class="card-box">
+        <div class="field">
+          <label>🎨 Otkritka uslubi</label>
+          <div class="style-pills">
+            <div class="style-pill active" onclick="pickStyle('classic', this)">🎁 Klassik</div>
+            <div class="style-pill" onclick="pickStyle('cute', this)">⛄ Qorbobo</div>
+            <div class="style-pill" onclick="pickStyle('minimal', this)">✨ Minimal</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>👤 Kimga (Ism yoki @username)</label>
+          <input id="inpTo" type="text" placeholder="Masalan: Onajonim yoki @azizbek" oninput="updatePreview()" />
+        </div>
+        <div class="field">
+          <label>💌 Tabrik matni</label>
+          <textarea id="inpWish" rows="2" placeholder="Yangi 2027-yil muborak bo'lsin!" oninput="updatePreview()">Yangi 2027-yil xonadoningizga baraka, qalbingizga xotirjamlik olib kelsin!</textarea>
+        </div>
+        <div class="field">
+          <label>✍️ Kimdan (Imzo)</label>
+          <input id="inpFrom" type="text" placeholder="Ismingiz" oninput="updatePreview()" />
+        </div>
+
+        <!-- 3D Opening Envelope Preview -->
+        <div class="env-stage">
+          <div class="envelope" id="envelope" onclick="toggleEnvelope()">
+            <div class="env-flap"></div>
+            <div class="wax-seal">❄️</div>
+            <div class="letter-card classic" id="letterCard">
+              <h3 id="prevTo">Aziz Do'stim!</h3>
+              <p id="prevWish">Yangi 2027-yil xonadoningizga baraka, qalbingizga xotirjamlik olib kelsin!</p>
+              <small id="prevFrom">— Samimiy tilaklar bilan</small>
+            </div>
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="toggleEnvelope()">🔓 Konvert animatsiyasini ochib ko'rish</button>
+      </div>
+
+      <div class="card-box">
+        <div class="field">
+          <label>📅 Qachon yuborilsin? (Kun va Soat)</label>
+          <input id="inpDateTime" type="datetime-local" value="2026-12-31T23:55" />
+        </div>
+        <button class="btn-primary" onclick="addScheduledCard()">➕ Ro'yxatga qo'shish va Rejalashtirish</button>
+      </div>
+    </div>
+
+    <!-- PANEL 3: VERTICAL SCHEDULED LIST -->
+    <div id="panel-sched" class="panel">
+      <div class="sched-list" id="schedList"></div>
+      <button class="btn-primary" style="margin-top:12px" onclick="syncAllToBot()">🚀 Barchasini Botga saqlash (Avto-yuborish)</button>
+    </div>
   </div>
 
+  <!-- ORNAMENT MODAL -->
   <div class="modal-bg" id="modalBg" onclick="closeModal()">
     <div class="modal" onclick="event.stopPropagation()">
       <img id="mImg" src="" alt="" />
       <h2 id="mFrom"></h2>
       <p id="mWish"></p>
-      <button onclick="closeModal()">Yopish</button>
+      <button class="btn-primary" onclick="closeModal()">Yopish</button>
     </div>
   </div>
 
@@ -154,13 +459,49 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
+    const NEW_YEAR_TS = new Date("2027-01-01T00:00:00+05:00").getTime();
     const UNLOCK_TS = new Date("2026-12-31T00:00:00+05:00").getTime();
+    const params = new URLSearchParams(window.location.search);
+
+    // Live User Count
+    const usersParam = parseInt(params.get("users") || "1", 10);
+    document.getElementById("userCount").textContent = isNaN(usersParam) ? "1" : usersParam.toLocaleString();
+
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      document.getElementById("inpFrom").value = tg.initDataUnsafe.user.first_name || "";
+    }
+
+    // Countdown every second
+    function tickCountdown() {
+      const diff = Math.max(0, NEW_YEAR_TS - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+    }
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+
+    // Tab switching
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "sched") renderScheduledList();
+    }
+
+    // Interactive Tree
     const SLOTS = [
       [48, 34], [55, 42], [41, 44], [60, 51], [37, 53], [49, 55],
       [64, 60], [34, 62], [53, 64], [43, 68], [67, 70], [31, 71],
       [58, 73], [46, 76], [70, 78], [28, 79], [52, 81], [62, 82],
     ];
-    const demoOrnaments = [
+    let ornaments = [
       { key: "red_ball", from: "Ali", wish: "2027-yil omad va baraka olib kelsin!" },
       { key: "star", from: "Sevara", wish: "Barcha orzularingiz ushalsin!" },
       { key: "bell", from: "Jasur", wish: "Yangi marralar va sog'lik tilayman!" },
@@ -168,42 +509,16 @@
       { key: "snowman", from: "Bobur", wish: "Katta yutuqlar yili bo'lsin!" },
       { key: "gift", from: "Nilufar", wish: "Yangi 2027-yil muborak!" },
     ];
-
-    const params = new URLSearchParams(window.location.search);
-    const titleParam = params.get("title");
-    if (titleParam) {
-      document.getElementById("treeTitle").textContent = "🎄 " + titleParam;
-    }
-
-    let ornaments = demoOrnaments;
-    const dataParam = params.get("d");
-    if (dataParam) {
+    if (params.get("title")) document.getElementById("treeTitle").textContent = "🎄 " + params.get("title");
+    if (params.get("d")) {
       try {
-        const bin = atob(dataParam.replace(/-/g, "+").replace(/_/g, "/"));
-        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        const bin = atob(params.get("d").replace(/-/g, "+").replace(/_/g, "/"));
+        const parsed = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
         if (Array.isArray(parsed) && parsed.length > 0) ornaments = parsed;
       } catch (e) {}
     }
 
-    // Live countdown
-    function updateCountdown() {
-      const diff = UNLOCK_TS - Date.now();
-      const el = document.getElementById("countdown");
-      if (diff <= 0) {
-        el.textContent = "🎉 Tilaklar ochildi! O'yinchoqni bosing";
-      } else {
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        el.textContent = `🔒 Ochilishiga: ${d} kun ${h} soat ${m} daq`;
-      }
-    }
-    updateCountdown();
-    setInterval(updateCountdown, 30000);
-
     const scene = document.getElementById("scene");
-    // Twinkling lights
     const lightColors = ["#ffd966", "#ff6b81", "#63e2ff", "#7af5a8"];
     for (let i = 0; i < 18; i++) {
       const l = document.createElement("div");
@@ -219,8 +534,6 @@
       l.style.animationDelay = (i * 0.17) + "s";
       scene.appendChild(l);
     }
-
-    // Render ornaments
     ornaments.slice(0, SLOTS.length).forEach((o, i) => {
       const [sx, sy] = SLOTS[i];
       const el = document.createElement("div");
@@ -232,41 +545,142 @@
       el.onclick = () => openModal(o);
       scene.appendChild(el);
     });
-
     function openModal(o) {
-      document.getElementById("mImg").src = `./assets/ornaments/${o.key}.png`;
+      document.getElementById("mImg").src = `./assets/ornaments/${o.key || 'red_ball'}.png`;
       document.getElementById("mFrom").textContent = `🎄 ${o.from}ning tilagi`;
-      const unlocked = Date.now() >= UNLOCK_TS;
-      document.getElementById("mWish").textContent = unlocked
+      document.getElementById("mWish").textContent = Date.now() >= UNLOCK_TS
         ? `«${o.wish}»`
-        : "🔒 Bu yashirin tilak 31-dekabr 2026, soat 00:00 (Toshkent vaqti) da ochiladi!";
+        : "🔒 Bu yashirin tilak 31-dekabr 2026, soat 00:00 (Toshkent) da ochiladi!";
       document.getElementById("modalBg").classList.add("open");
     }
     function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
 
-    // Snowfall canvas
-    const canvas = document.getElementById("snow");
+    // Animated Postcard Preview & Scheduler
+    let currentStyle = "classic";
+    function pickStyle(st, el) {
+      currentStyle = st;
+      document.querySelectorAll(".style-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      const lc = document.getElementById("letterCard");
+      lc.className = "letter-card " + st;
+    }
+    function updatePreview() {
+      const to = document.getElementById("inpTo").value.trim() || "Do'stim";
+      const wish = document.getElementById("inpWish").value.trim() || "Yangi 2027-yil muborak!";
+      const from = document.getElementById("inpFrom").value.trim() || "Samimiy tilaklar bilan";
+      document.getElementById("prevTo").textContent = `Aziz ${to}!`;
+      document.getElementById("prevWish").textContent = wish;
+      document.getElementById("prevFrom").textContent = `— ${from}`;
+    }
+    function toggleEnvelope() {
+      updatePreview();
+      document.getElementById("envelope").classList.toggle("open");
+    }
+
+    // Scheduled Cards Vertical List (localStorage + Telegram sendData)
+    let scheduled = JSON.parse(localStorage.getItem("sehrli_sched_2027") || "[]");
+    function updateSchedCount() {
+      document.getElementById("schedCnt").textContent = scheduled.length;
+    }
+    updateSchedCount();
+
+    function addScheduledCard() {
+      const to = document.getElementById("inpTo").value.trim();
+      const wish = document.getElementById("inpWish").value.trim();
+      const from = document.getElementById("inpFrom").value.trim() || "Do'stingiz";
+      const dt = document.getElementById("inpDateTime").value;
+      if (!to || !wish || !dt) {
+        alert("Iltimos, qabul qiluvchi nomi, tilak va yuborish vaqtini kiriting!");
+        return;
+      }
+      scheduled.push({ id: Date.now(), to, wish, from, style: currentStyle, send_at: dt });
+      scheduled.sort((a, b) => a.send_at.localeCompare(b.send_at));
+      localStorage.setItem("sehrli_sched_2027", JSON.stringify(scheduled));
+      updateSchedCount();
+      document.getElementById("inpTo").value = "";
+      switchTab("sched", document.querySelectorAll(".tab-btn")[2]);
+    }
+
+    const WEEKDAYS = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+    function renderScheduledList() {
+      const box = document.getElementById("schedList");
+      if (!scheduled.length) {
+        box.innerHTML = `<div class="card-box" style="text-align:center;color:#9ec0e8">Hozircha rejalashtirilgan tabriklar yo'q.<br/>«💌 Otkritka» bo'limidan qo'shing!</div>`;
+        return;
+      }
+      box.innerHTML = scheduled.map((item, idx) => {
+        const dObj = new Date(item.send_at);
+        const dayName = isNaN(dObj) ? "" : WEEKDAYS[dObj.getDay()];
+        const [datePart, timePart] = item.send_at.split("T");
+        return `
+          <div class="sched-item">
+            <div class="sched-top">
+              <span class="sched-name">${idx + 1}. 👤 ${item.to}</span>
+              <span class="sched-badge">⏰ ${timePart || ""}</span>
+            </div>
+            <div class="sched-meta">
+              <span>📅 ${datePart || item.send_at}</span>
+              <span>🗓 ${dayName}</span>
+              <span>🎨 ${item.style}</span>
+            </div>
+            <div class="sched-wish">«${item.wish.slice(0, 90)}»</div>
+            <div class="sched-actions">
+              <button class="btn-sync" onclick="previewScheduled(${idx})">💌 Ochib ko'rish</button>
+              <button class="btn-del" onclick="deleteScheduled(${idx})">🗑 O'chirish</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function previewScheduled(idx) {
+      const it = scheduled[idx];
+      if (!it) return;
+      document.getElementById("inpTo").value = it.to;
+      document.getElementById("inpWish").value = it.wish;
+      document.getElementById("inpFrom").value = it.from;
+      currentStyle = it.style;
+      document.getElementById("letterCard").className = "letter-card " + it.style;
+      updatePreview();
+      switchTab("card", document.querySelectorAll(".tab-btn")[1]);
+      setTimeout(() => document.getElementById("envelope").classList.add("open"), 150);
+    }
+
+    function deleteScheduled(idx) {
+      scheduled.splice(idx, 1);
+      localStorage.setItem("sehrli_sched_2027", JSON.stringify(scheduled));
+      updateSchedCount();
+      renderScheduledList();
+    }
+
+    function syncAllToBot() {
+      if (!scheduled.length) { alert("Avval kamida 1 ta tabrik qo'shing!"); return; }
+      if (tg) {
+        tg.sendData(JSON.stringify({ action: "schedule_cards", items: scheduled }));
+      } else {
+        alert("Telegram ichida ochilganda barcha tabriklar botga avtomatik saqlanadi!");
+      }
+    }
+
+    // Snowfall
+    const canvas = document.getElementById("bgSnow");
     const ctx = canvas.getContext("2d");
-    function resize() { canvas.width = scene.clientWidth; canvas.height = scene.clientHeight; }
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     resize(); window.addEventListener("resize", resize);
-    const flakes = Array.from({ length: 55 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: 1.5 + Math.random() * 2.5,
-      vy: 0.7 + Math.random() * 1.4,
-      vx: -0.4 + Math.random() * 0.8,
+    const flakes = Array.from({ length: 45 }, () => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      r: 1.2 + Math.random() * 2.2, vy: 0.6 + Math.random() * 1.2, vx: -0.3 + Math.random() * 0.6,
     }));
-    function tick() {
+    function loop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
       for (const f of flakes) {
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
         f.y += f.vy; f.x += f.vx;
         if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
       }
-      requestAnimationFrame(tick);
+      requestAnimationFrame(loop);
     }
-    tick();
+    loop();
   </script>
 </body>
 </html>
