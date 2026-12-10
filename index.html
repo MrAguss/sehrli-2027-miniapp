@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sehrli 2027 — Interaktiv Archa</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #071226;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .scene {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 9 / 16;
+      background: url('./assets/tree_scene.jpg') center/cover no-repeat;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+    canvas#snow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 16px 14px 28px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(6,14,35,0.86) 0%, rgba(6,14,35,0) 100%);
+      z-index: 5;
+    }
+    .header h1 {
+      font-size: 20px;
+      color: #ffe49c;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    }
+    .header p {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #cfe6ff;
+    }
+    .ornament {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.2s ease;
+      animation: sway 3.4s ease-in-out infinite;
+    }
+    .ornament:active { transform: translate(-50%, -50%) scale(1.18); }
+    .ornament img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55));
+    }
+    .ornament span {
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(8, 18, 42, 0.82);
+      color: #ffe8a8;
+      padding: 1px 6px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .light {
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      z-index: 2;
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.25; transform: scale(0.75); }
+      to { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes sway {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); }
+      50% { transform: translate(-50%, -50%) rotate(3deg); }
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 26, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: linear-gradient(160deg, #10254a, #0b1c36);
+      border: 1px solid rgba(255, 220, 120, 0.45);
+      border-radius: 20px;
+      padding: 22px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 10px; }
+    .modal h2 { font-size: 18px; color: #ffe49c; margin-bottom: 8px; }
+    .modal p { font-size: 14px; line-height: 1.5; color: #e2eeff; margin-bottom: 16px; }
+    .modal button {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #f3c253, #e69d2c);
+      color: #161616;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="header">
+      <h1 id="treeTitle">🎄 Sehrli 2027 Archasi</h1>
+      <p id="countdown">⏳ 31-dekabr 00:00 (Toshkent) da tilaklar ochiladi</p>
+    </div>
+    <canvas id="snow"></canvas>
+  </div>
+
+  <div class="modal-bg" id="modalBg" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <img id="mImg" src="" alt="" />
+      <h2 id="mFrom"></h2>
+      <p id="mWish"></p>
+      <button onclick="closeModal()">Yopish</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const UNLOCK_TS = new Date("2026-12-31T00:00:00+05:00").getTime();
+    const SLOTS = [
+      [48, 34], [55, 42], [41, 44], [60, 51], [37, 53], [49, 55],
+      [64, 60], [34, 62], [53, 64], [43, 68], [67, 70], [31, 71],
+      [58, 73], [46, 76], [70, 78], [28, 79], [52, 81], [62, 82],
+    ];
+    const demoOrnaments = [
+      { key: "red_ball", from: "Ali", wish: "2027-yil omad va baraka olib kelsin!" },
+      { key: "star", from: "Sevara", wish: "Barcha orzularingiz ushalsin!" },
+      { key: "bell", from: "Jasur", wish: "Yangi marralar va sog'lik tilayman!" },
+      { key: "gold_ball", from: "Madina", wish: "Har bir kuningiz quvonchga to'lsin!" },
+      { key: "snowman", from: "Bobur", wish: "Katta yutuqlar yili bo'lsin!" },
+      { key: "gift", from: "Nilufar", wish: "Yangi 2027-yil muborak!" },
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const titleParam = params.get("title");
+    if (titleParam) {
+      document.getElementById("treeTitle").textContent = "🎄 " + titleParam;
+    }
+
+    let ornaments = demoOrnaments;
+    const dataParam = params.get("d");
+    if (dataParam) {
+      try {
+        const bin = atob(dataParam.replace(/-/g, "+").replace(/_/g, "/"));
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (Array.isArray(parsed) && parsed.length > 0) ornaments = parsed;
+      } catch (e) {}
+    }
+
+    // Live countdown
+    function updateCountdown() {
+      const diff = UNLOCK_TS - Date.now();
+      const el = document.getElementById("countdown");
+      if (diff <= 0) {
+        el.textContent = "🎉 Tilaklar ochildi! O'yinchoqni bosing";
+      } else {
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        el.textContent = `🔒 Ochilishiga: ${d} kun ${h} soat ${m} daq`;
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 30000);
+
+    const scene = document.getElementById("scene");
+    // Twinkling lights
+    const lightColors = ["#ffd966", "#ff6b81", "#63e2ff", "#7af5a8"];
+    for (let i = 0; i < 18; i++) {
+      const l = document.createElement("div");
+      l.className = "light";
+      const row = Math.floor(i / 3);
+      const frac = 0.25 + row * 0.11;
+      const spread = 32 * frac;
+      l.style.left = (50 + (Math.random() * 2 - 1) * spread) + "%";
+      l.style.top = (24 + frac * 55) + "%";
+      const col = lightColors[i % lightColors.length];
+      l.style.background = col;
+      l.style.boxShadow = `0 0 12px ${col}`;
+      l.style.animationDelay = (i * 0.17) + "s";
+      scene.appendChild(l);
+    }
+
+    // Render ornaments
+    ornaments.slice(0, SLOTS.length).forEach((o, i) => {
+      const [sx, sy] = SLOTS[i];
+      const el = document.createElement("div");
+      el.className = "ornament";
+      el.style.left = sx + "%";
+      el.style.top = sy + "%";
+      el.style.animationDelay = (i * 0.35) + "s";
+      el.innerHTML = `<img src="./assets/ornaments/${o.key || 'red_ball'}.png" alt=""><span>${o.from || ''}</span>`;
+      el.onclick = () => openModal(o);
+      scene.appendChild(el);
+    });
+
+    function openModal(o) {
+      document.getElementById("mImg").src = `./assets/ornaments/${o.key}.png`;
+      document.getElementById("mFrom").textContent = `🎄 ${o.from}ning tilagi`;
+      const unlocked = Date.now() >= UNLOCK_TS;
+      document.getElementById("mWish").textContent = unlocked
+        ? `«${o.wish}»`
+        : "🔒 Bu yashirin tilak 31-dekabr 2026, soat 00:00 (Toshkent vaqti) da ochiladi!";
+      document.getElementById("modalBg").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+
+    // Snowfall canvas
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    function resize() { canvas.width = scene.clientWidth; canvas.height = scene.clientHeight; }
+    resize(); window.addEventListener("resize", resize);
+    const flakes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1.5 + Math.random() * 2.5,
+      vy: 0.7 + Math.random() * 1.4,
+      vx: -0.4 + Math.random() * 0.8,
+    }));
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        f.y += f.vy; f.x += f.vx;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
