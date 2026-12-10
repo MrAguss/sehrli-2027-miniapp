@@ -28,7 +28,44 @@
       z-index: 2;
       max-width: 460px;
       margin: 0 auto;
-      padding: 12px 12px 24px;
+      padding: 12px 12px 28px;
+    }
+
+    /* Festive Top Garland */
+    .garland {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 4px 6px 10px;
+      position: relative;
+    }
+    .garland::before {
+      content: "";
+      position: absolute;
+      top: 7px; left: 4px; right: 4px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255,215,120,0.55), transparent);
+    }
+    .g-bulb {
+      width: 11px; height: 14px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      animation: twinkle 1.4s ease-in-out infinite alternate;
+      position: relative;
+      z-index: 2;
+    }
+    .music-btn {
+      border: 1px solid rgba(255,218,120,0.5);
+      background: rgba(255,218,120,0.16);
+      color: #ffe49c;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .music-btn.on {
+      background: linear-gradient(135deg, #f5c352, #df8e22);
+      color: #151515;
     }
 
     /* Top Live Stats & Countdown Banner */
@@ -81,24 +118,14 @@
       border-radius: 12px;
       padding: 6px 4px;
     }
-    .cd-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffe28a;
-      line-height: 1.1;
-    }
-    .cd-lbl {
-      font-size: 10px;
-      color: #9ec0e8;
-      margin-top: 2px;
-      text-transform: uppercase;
-    }
+    .cd-val { font-size: 18px; font-weight: 800; color: #ffe28a; line-height: 1.1; }
+    .cd-lbl { font-size: 10px; color: #9ec0e8; margin-top: 2px; text-transform: uppercase; }
 
-    /* Tabs */
+    /* 4 Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       background: rgba(255,255,255,0.06);
       padding: 5px;
       border-radius: 15px;
@@ -109,10 +136,10 @@
       border: none;
       background: transparent;
       color: #bcd3f0;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 9px 4px;
-      border-radius: 11px;
+      padding: 9px 2px;
+      border-radius: 10px;
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -169,7 +196,7 @@
     @keyframes twinkle { from { opacity: 0.25; transform: scale(0.75); } to { opacity: 1; transform: scale(1.25); } }
     @keyframes sway { 0%,100% { transform: translate(-50%,-50%) rotate(-3deg); } 50% { transform: translate(-50%,-50%) rotate(3deg); } }
 
-    /* TAB 2: Animated Greeting Card Creator */
+    /* TAB 2: Form & True Opening Envelope with Real Templates */
     .card-box {
       background: rgba(255,255,255,0.07);
       border: 1px solid rgba(255,255,255,0.14);
@@ -179,9 +206,9 @@
     }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; color: #b9d4f5; margin-bottom: 5px; font-weight: 600; }
-    .field input, .field textarea, .field select {
+    .field input, .field textarea {
       width: 100%;
-      background: rgba(6,15,34,0.75);
+      background: rgba(6,15,34,0.78);
       border: 1px solid rgba(255,255,255,0.18);
       border-radius: 11px;
       padding: 10px 12px;
@@ -190,154 +217,175 @@
       outline: none;
     }
     .field input:focus, .field textarea:focus { border-color: #f5c352; }
-    .style-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .style-pill {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(6,15,34,0.6);
-      color: #d7e7ff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-    }
-    .style-pill.active { border-color: #f5c352; background: rgba(245,195,82,0.22); color: #ffe49c; }
+    .hint { font-size: 11px; color: #8fb4de; margin-top: 4px; }
 
-    /* Animated 3D Envelope Preview */
+    /* Real Thumbnail Style Selector */
+    .style-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .style-thumb {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.15);
+      cursor: pointer;
+      background: rgba(6,15,34,0.7);
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .style-thumb.active { border-color: #f5c352; box-shadow: 0 0 14px rgba(245,195,82,0.45); transform: translateY(-2px); }
+    .style-thumb img { width: 100%; height: 76px; object-fit: cover; display: block; }
+    .style-thumb span { display: block; padding: 5px 2px; font-size: 11px; font-weight: 700; color: #e2eeff; }
+
+    /* TRUE 3D POCKETED ENVELOPE — letter hidden INSIDE when closed, rises OUT when opened */
     .env-stage {
-      perspective: 900px;
-      height: 245px;
+      perspective: 1000px;
+      min-height: 230px;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
       position: relative;
-      margin: 12px 0;
+      padding-top: 20px;
+      padding-bottom: 10px;
+      transition: min-height 0.6s ease;
     }
+    .env-stage.expanded { min-height: 410px; }
+
     .envelope {
       position: relative;
-      width: 280px;
-      height: 175px;
-      background: linear-gradient(145deg, #8b1d2c, #5e101b);
+      width: 286px;
+      height: 184px;
+      background: #530e19;
       border-radius: 12px;
-      box-shadow: 0 18px 36px rgba(0,0,0,0.5);
-      border: 1px solid rgba(255,215,120,0.45);
+      box-shadow: 0 18px 38px rgba(0,0,0,0.58);
       cursor: pointer;
     }
+    /* Real Postcard INSIDE the envelope (z-index: 2 when closed -> behind front pocket!) */
+    .letter-card {
+      position: absolute;
+      left: 15px;
+      right: 15px;
+      bottom: 10px;
+      height: 155px;
+      border-radius: 10px;
+      background-size: cover;
+      background-position: center;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(12px) scale(0.92);
+      transition: transform 0.85s cubic-bezier(.2,.85,.25,1), height 0.75s ease, opacity 0.4s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 18px 16px;
+      pointer-events: none;
+    }
+    .envelope.open .letter-card {
+      opacity: 1;
+      height: 335px;
+      transform: translateY(-90px) scale(1.03);
+      z-index: 8;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+      pointer-events: auto;
+    }
+    .letter-card.classic { background-image: url('./assets/postcards/classic_premium.jpg'); color: #4a332a; padding-top: 95px; }
+    .letter-card.cute { background-image: url('./assets/postcards/cute_illustrated.jpg'); color: #1d3c6a; padding-bottom: 105px; }
+    .letter-card.minimal { background-image: url('./assets/postcards/modern_minimal.jpg'); color: #f6eed9; }
+    .letter-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .letter-card.classic h3 { color: #8c1b24; }
+    .letter-card.cute h3 { color: #b52234; }
+    .letter-card.minimal h3 { color: #e5c273; }
+    .letter-card p { font-size: 12px; line-height: 1.4; font-weight: 600; max-width: 92%; }
+    .letter-card small { display: block; margin-top: 10px; font-size: 11px; font-weight: 800; }
+
+    /* Front Pocket of Envelope (z-index: 4 — hides the letter completely when closed!) */
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background:
+        linear-gradient(212deg, transparent 49.5%, #7c1826 50%) left/50% 100% no-repeat,
+        linear-gradient(148deg, transparent 49.5%, #6f1421 50%) right/50% 100% no-repeat,
+        linear-gradient(0deg, #8b1c2c 0%, #68121f 58%, transparent 59%);
+      border: 1px solid rgba(255,215,120,0.45);
+      z-index: 4;
+      pointer-events: none;
+    }
+    /* Top Flap (z-index: 5 when closed, flips back behind card when open) */
     .env-flap {
       position: absolute;
       top: 0; left: 0; right: 0;
-      height: 92px;
-      background: linear-gradient(160deg, #a62436, #6e1320);
+      height: 106px;
+      background: linear-gradient(160deg, #a62235, #721422);
       clip-path: polygon(0 0, 50% 100%, 100% 0);
       transform-origin: top center;
-      transition: transform 0.7s cubic-bezier(.4,0,.2,1);
+      transition: transform 0.65s cubic-bezier(.4,0,.2,1);
       z-index: 5;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
     }
     .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
     .wax-seal {
       position: absolute;
-      top: 66px; left: 50%;
+      top: 82px; left: 50%;
       transform: translateX(-50%);
-      width: 44px; height: 44px;
+      width: 46px; height: 46px;
       border-radius: 50%;
       background: radial-gradient(circle, #ffe082, #c98a1c);
       display: flex; align-items: center; justify-content: center;
       font-size: 20px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.55);
       z-index: 6;
-      transition: all 0.45s ease;
+      transition: all 0.4s ease;
     }
-    .envelope.open .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.3); }
-    .letter-card {
-      position: absolute;
-      left: 14px; right: 14px; bottom: 12px;
-      height: 155px;
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      transition: transform 0.8s cubic-bezier(.2,.8,.2,1);
-      z-index: 3;
-      overflow: hidden;
-      display: flex; flex-direction: column; justify-content: center;
-    }
-    .letter-card.classic { background: #fbf6ea; color: #4a352c; border: 2px solid #cfa34a; }
-    .letter-card.cute { background: linear-gradient(180deg, #dff1ff, #f7fbff); color: #203b66; border: 2px solid #7ab5e8; }
-    .letter-card.minimal { background: #103828; color: #f4ebd4; border: 2px solid #d9b664; }
-    .envelope.open .letter-card { transform: translateY(-78px) scale(1.06); z-index: 7; box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
-    .letter-card h3 { font-size: 15px; margin-bottom: 6px; }
-    .letter-card p { font-size: 12px; line-height: 1.35; }
-    .letter-card small { display: block; margin-top: 8px; font-weight: 700; opacity: 0.85; font-size: 11px; }
+    .envelope.open .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.25); }
 
     .btn-primary {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, #f5c352, #df8e22);
-      color: #161616;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 6px;
+      color: #161616; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 6px;
     }
     .btn-secondary {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid rgba(255,215,120,0.45);
-      border-radius: 12px;
-      background: rgba(255,215,120,0.12);
-      color: #ffe49c;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      margin-top: 8px;
+      width: 100%; padding: 10px;
+      border: 1px solid rgba(255,215,120,0.45); border-radius: 12px;
+      background: rgba(255,215,120,0.12); color: #ffe49c;
+      font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 6px;
     }
 
-    /* TAB 3: Vertical Scheduled Recipients List */
-    .sched-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    /* TAB 3: Vertical Scheduled List */
+    .sched-list { display: flex; flex-direction: column; gap: 10px; }
     .sched-item {
       background: linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04));
-      border: 1px solid rgba(255,218,120,0.28);
+      border: 1px solid rgba(255,218,120,0.3);
       border-radius: 16px;
       padding: 13px 14px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .sched-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .sched-top { display: flex; justify-content: space-between; align-items: center; }
     .sched-name { font-size: 15px; font-weight: 800; color: #ffe49c; }
     .sched-badge {
       font-size: 11px; font-weight: 700;
-      background: rgba(56,189,248,0.2);
-      border: 1px solid rgba(56,189,248,0.45);
-      color: #bae6fd;
-      padding: 3px 9px;
-      border-radius: 999px;
+      background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.45);
+      color: #bae6fd; padding: 3px 9px; border-radius: 999px;
     }
-    .sched-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      color: #cde0f8;
-    }
+    .sched-user { font-size: 12px; color: #86efac; font-weight: 700; }
+    .sched-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #cde0f8; }
     .sched-wish { font-size: 12px; color: #e2eeff; opacity: 0.9; font-style: italic; }
     .sched-actions { display: flex; gap: 8px; margin-top: 4px; }
-    .sched-actions button {
-      flex: 1; padding: 7px; border-radius: 9px; border: none; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .sched-actions button { flex: 1; padding: 7px; border-radius: 9px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-del { background: rgba(239,68,68,0.22); color: #fca5a5; }
     .btn-sync { background: rgba(34,197,94,0.24); color: #86efac; }
+
+    /* TAB 4: Guide / Yo'riqnoma */
+    .guide-step {
+      background: rgba(255,255,255,0.07);
+      border-left: 3px solid #f5c352;
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+    .guide-step h3 { font-size: 14px; color: #ffe49c; margin-bottom: 5px; }
+    .guide-step p { font-size: 12.5px; line-height: 1.5; color: #dbeafe; }
 
     /* Modal */
     .modal-bg {
@@ -359,11 +407,14 @@
   <canvas id="bgSnow"></canvas>
 
   <div class="app">
-    <!-- TOP LIVE USER COUNT + NEW YEAR COUNTDOWN -->
+    <!-- FESTIVE FAIRY-LIGHT GARLAND -->
+    <div class="garland" id="garland"></div>
+
+    <!-- TOP LIVE USER COUNT + MUSIC + NEW YEAR COUNTDOWN -->
     <div class="top-bar">
       <div class="top-row">
-        <span>🎄 Yangi 2027-yilgacha</span>
         <span class="live-pill"><span class="dot"></span> <span id="userCount">1</span> foydalanuvchi</span>
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🔇 Musiqa</button>
       </div>
       <div class="countdown-grid">
         <div class="cd-box"><div class="cd-val" id="cdDays">00</div><div class="cd-lbl">Kun</div></div>
@@ -373,11 +424,12 @@
       </div>
     </div>
 
-    <!-- NAVIGATION TABS -->
+    <!-- 4 TABS -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('tree', this)">🎄 Archa</button>
       <button class="tab-btn" onclick="switchTab('card', this)">💌 Otkritka</button>
       <button class="tab-btn" onclick="switchTab('sched', this)">📅 Reja (<span id="schedCnt">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('guide', this)">📖 Qo'llanma</button>
     </div>
 
     <!-- PANEL 1: INTERACTIVE TREE -->
@@ -385,7 +437,7 @@
       <div class="scene" id="scene">
         <div class="scene-head">
           <h2 id="treeTitle">🎄 Sehrli 2027 Archasi</h2>
-          <p id="treeSub">O'yinchoqni bosing — tilak 31-dekabrda ochiladi</p>
+          <p>O'yinchoqni bosing — tilak 31-dekabrda ochiladi</p>
         </div>
       </div>
     </div>
@@ -394,28 +446,37 @@
     <div id="panel-card" class="panel">
       <div class="card-box">
         <div class="field">
-          <label>🎨 Otkritka uslubi</label>
-          <div class="style-pills">
-            <div class="style-pill active" onclick="pickStyle('classic', this)">🎁 Klassik</div>
-            <div class="style-pill" onclick="pickStyle('cute', this)">⛄ Qorbobo</div>
-            <div class="style-pill" onclick="pickStyle('minimal', this)">✨ Minimal</div>
+          <label>🎨 Professional otkritka shablonini tanlang</label>
+          <div class="style-thumbs">
+            <div class="style-thumb active" onclick="pickStyle('classic', this)">
+              <img src="./assets/postcards/classic_premium.jpg" alt="Klassik">
+              <span>🎁 Klassik</span>
+            </div>
+            <div class="style-thumb" onclick="pickStyle('cute', this)">
+              <img src="./assets/postcards/cute_illustrated.jpg" alt="Qorbobo">
+              <span>⛄ Qorbobo</span>
+            </div>
+            <div class="style-thumb" onclick="pickStyle('minimal', this)">
+              <img src="./assets/postcards/modern_minimal.jpg" alt="Minimal">
+              <span>✨ Minimal</span>
+            </div>
           </div>
         </div>
         <div class="field">
-          <label>👤 Kimga (Ism yoki @username)</label>
-          <input id="inpTo" type="text" placeholder="Masalan: Onajonim yoki @azizbek" oninput="updatePreview()" />
+          <label>👤 Otkritkaga yoziladigan ism</label>
+          <input id="inpTo" type="text" placeholder="Masalan: Onajonim, Azizbek" oninput="updatePreview()" />
         </div>
         <div class="field">
           <label>💌 Tabrik matni</label>
-          <textarea id="inpWish" rows="2" placeholder="Yangi 2027-yil muborak bo'lsin!" oninput="updatePreview()">Yangi 2027-yil xonadoningizga baraka, qalbingizga xotirjamlik olib kelsin!</textarea>
+          <textarea id="inpWish" rows="2" oninput="updatePreview()">Yangi 2027-yil xonadoningizga baraka, qalbingizga xotirjamlik olib kelsin!</textarea>
         </div>
         <div class="field">
           <label>✍️ Kimdan (Imzo)</label>
           <input id="inpFrom" type="text" placeholder="Ismingiz" oninput="updatePreview()" />
         </div>
 
-        <!-- 3D Opening Envelope Preview -->
-        <div class="env-stage">
+        <!-- TRUE POCKETED ENVELOPE -->
+        <div class="env-stage" id="envStage">
           <div class="envelope" id="envelope" onclick="toggleEnvelope()">
             <div class="env-flap"></div>
             <div class="wax-seal">❄️</div>
@@ -424,12 +485,18 @@
               <p id="prevWish">Yangi 2027-yil xonadoningizga baraka, qalbingizga xotirjamlik olib kelsin!</p>
               <small id="prevFrom">— Samimiy tilaklar bilan</small>
             </div>
+            <div class="env-pocket"></div>
           </div>
         </div>
-        <button class="btn-secondary" onclick="toggleEnvelope()">🔓 Konvert animatsiyasini ochib ko'rish</button>
+        <button class="btn-secondary" id="envBtn" onclick="toggleEnvelope()">🔓 Konvertni ochib xatni chiqarish</button>
       </div>
 
       <div class="card-box">
+        <div class="field">
+          <label>✈️ Kimga avtomatik yuborilsin? (Telegram @username)</label>
+          <input id="inpTgUser" type="text" placeholder="Masalan: @azizbek_uz" />
+          <div class="hint">Qabul qiluvchi botga kamida 1 marta /start bosgan bo'lsa, bot unga to'g'ridan-to'g'ri yuboradi; aks holda tayyor animatsiyani sizga eslatma qilib tashlaydi.</div>
+        </div>
         <div class="field">
           <label>📅 Qachon yuborilsin? (Kun va Soat)</label>
           <input id="inpDateTime" type="datetime-local" value="2026-12-31T23:55" />
@@ -442,6 +509,26 @@
     <div id="panel-sched" class="panel">
       <div class="sched-list" id="schedList"></div>
       <button class="btn-primary" style="margin-top:12px" onclick="syncAllToBot()">🚀 Barchasini Botga saqlash (Avto-yuborish)</button>
+    </div>
+
+    <!-- PANEL 4: USER GUIDE / QO'LLANMA -->
+    <div id="panel-guide" class="panel">
+      <div class="guide-step">
+        <h3>🎄 1. Tilaklar Archasi qanday ishlaydi?</h3>
+        <p>Botda <b>«🎄 Sehrli Archalar» → «Tilaklar Archasi»</b> ni bosing. Bot sizga shaxsiy havola beradi. Havolani do'stlaringizga yuboring — ular o'yinchoq tanlab, ichiga <b>yashirin tilak</b> yozib archangizga osadi. Hamma tilaklar <b>31-dekabr 00:00</b> da ochiladi!</p>
+      </div>
+      <div class="guide-step">
+        <h3>🌟 2. O'sadigan Archa va 👨‍👩‍👧 Guruh Archasi</h3>
+        <p><b>O'sadigan Archa:</b> Botdagi 4 ta vazifani (Kartochka, Otkritka, Do'st chaqirish, Vaqt Kapsulasi) bajarsangiz, archangizda yangi bezaklar ochiladi.<br><b>Guruh Archasi:</b> Botni oilaviy/do'stlar guruhiga qo'shib <code>/archa</code> yozing — hamma bitta archani birga bezaydi!</p>
+      </div>
+      <div class="guide-step">
+        <h3>💌 3. Ochiladigan Otkritka va Avto-yuborish</h3>
+        <p><b>«💌 Otkritka»</b> bo'limida 3 ta shablondan birini tanlang, ism va tilak yozing. Konvertni bosib animatsiyani tekshiring. Pastda qabul qiluvchining <b>Telegram @username</b> ini va <b>sana/soatini</b> kiriting, so'ng <b>«📅 Reja»</b> bo'limidan <b>«🚀 Barchasini Botga saqlash»</b> tugmasini bosing — bot belgilangan soatda avtomatik yuboradi!</p>
+      </div>
+      <div class="guide-step">
+        <h3>🎁 4. Boshqa bo'limlar (Bot ichida)</h3>
+        <p>• <b>2026 Sarhisob & 2027 Bashorat:</b> 8 ta savoldan o'tib shaxsiy kartochka oling.<br>• <b>Tandem Mosligi:</b> Do'stingiz bilan 2027 moslik foizini tekshiring.<br>• <b>Vaqt Kapsulasi:</b> Kelajakdagi o'zingizga maktub muhrlang.<br>• <b>Vision Board:</b> 2027-yilning 3 ta maqsadini telefon ekrani rasmi qiling.</p>
+      </div>
     </div>
   </div>
 
@@ -463,7 +550,6 @@
     const UNLOCK_TS = new Date("2026-12-31T00:00:00+05:00").getTime();
     const params = new URLSearchParams(window.location.search);
 
-    // Live User Count
     const usersParam = parseInt(params.get("users") || "1", 10);
     document.getElementById("userCount").textContent = isNaN(usersParam) ? "1" : usersParam.toLocaleString();
 
@@ -471,7 +557,6 @@
       document.getElementById("inpFrom").value = tg.initDataUnsafe.user.first_name || "";
     }
 
-    // Countdown every second
     function tickCountdown() {
       const diff = Math.max(0, NEW_YEAR_TS - Date.now());
       const d = Math.floor(diff / 86400000);
@@ -486,7 +571,6 @@
     tickCountdown();
     setInterval(tickCountdown, 1000);
 
-    // Tab switching
     function switchTab(id, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -495,7 +579,7 @@
       if (id === "sched") renderScheduledList();
     }
 
-    // Interactive Tree
+    // Tree
     const SLOTS = [
       [48, 34], [55, 42], [41, 44], [60, 51], [37, 53], [49, 55],
       [64, 60], [34, 62], [53, 64], [43, 68], [67, 70], [31, 71],
@@ -555,14 +639,13 @@
     }
     function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
 
-    // Animated Postcard Preview & Scheduler
+    // Postcard Preview & Pocketed Envelope
     let currentStyle = "classic";
     function pickStyle(st, el) {
       currentStyle = st;
-      document.querySelectorAll(".style-pill").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".style-thumb").forEach(p => p.classList.remove("active"));
       el.classList.add("active");
-      const lc = document.getElementById("letterCard");
-      lc.className = "letter-card " + st;
+      document.getElementById("letterCard").className = "letter-card " + st;
     }
     function updatePreview() {
       const to = document.getElementById("inpTo").value.trim() || "Do'stim";
@@ -574,30 +657,36 @@
     }
     function toggleEnvelope() {
       updatePreview();
-      document.getElementById("envelope").classList.toggle("open");
+      const env = document.getElementById("envelope");
+      const stage = document.getElementById("envStage");
+      const isOpen = env.classList.toggle("open");
+      stage.classList.toggle("expanded", isOpen);
+      document.getElementById("envBtn").textContent = isOpen
+        ? "🔒 Konvertni qayta yopish"
+        : "🔓 Konvertni ochib xatni chiqarish";
     }
 
-    // Scheduled Cards Vertical List (localStorage + Telegram sendData)
+    // Scheduled Cards Vertical List
     let scheduled = JSON.parse(localStorage.getItem("sehrli_sched_2027") || "[]");
-    function updateSchedCount() {
-      document.getElementById("schedCnt").textContent = scheduled.length;
-    }
+    function updateSchedCount() { document.getElementById("schedCnt").textContent = scheduled.length; }
     updateSchedCount();
 
     function addScheduledCard() {
       const to = document.getElementById("inpTo").value.trim();
+      const tgUser = document.getElementById("inpTgUser").value.trim();
       const wish = document.getElementById("inpWish").value.trim();
       const from = document.getElementById("inpFrom").value.trim() || "Do'stingiz";
       const dt = document.getElementById("inpDateTime").value;
       if (!to || !wish || !dt) {
-        alert("Iltimos, qabul qiluvchi nomi, tilak va yuborish vaqtini kiriting!");
+        alert("Iltimos, otkritkadagi ism, tilak va yuborish vaqtini kiriting!");
         return;
       }
-      scheduled.push({ id: Date.now(), to, wish, from, style: currentStyle, send_at: dt });
+      scheduled.push({ id: Date.now(), to, tg_user: tgUser, wish, from, style: currentStyle, send_at: dt });
       scheduled.sort((a, b) => a.send_at.localeCompare(b.send_at));
       localStorage.setItem("sehrli_sched_2027", JSON.stringify(scheduled));
       updateSchedCount();
       document.getElementById("inpTo").value = "";
+      document.getElementById("inpTgUser").value = "";
       switchTab("sched", document.querySelectorAll(".tab-btn")[2]);
     }
 
@@ -612,12 +701,14 @@
         const dObj = new Date(item.send_at);
         const dayName = isNaN(dObj) ? "" : WEEKDAYS[dObj.getDay()];
         const [datePart, timePart] = item.send_at.split("T");
+        const tgLine = item.tg_user ? `<div class="sched-user">✈️ Kimga yuboriladi: ${item.tg_user}</div>` : `<div class="sched-user" style="color:#fcd34d">✈️ @username kiritilmagan (sizga eslatma keladi)</div>`;
         return `
           <div class="sched-item">
             <div class="sched-top">
               <span class="sched-name">${idx + 1}. 👤 ${item.to}</span>
               <span class="sched-badge">⏰ ${timePart || ""}</span>
             </div>
+            ${tgLine}
             <div class="sched-meta">
               <span>📅 ${datePart || item.send_at}</span>
               <span>🗓 ${dayName}</span>
@@ -636,13 +727,18 @@
       const it = scheduled[idx];
       if (!it) return;
       document.getElementById("inpTo").value = it.to;
+      document.getElementById("inpTgUser").value = it.tg_user || "";
       document.getElementById("inpWish").value = it.wish;
       document.getElementById("inpFrom").value = it.from;
       currentStyle = it.style;
       document.getElementById("letterCard").className = "letter-card " + it.style;
       updatePreview();
       switchTab("card", document.querySelectorAll(".tab-btn")[1]);
-      setTimeout(() => document.getElementById("envelope").classList.add("open"), 150);
+      setTimeout(() => {
+        document.getElementById("envelope").classList.add("open");
+        document.getElementById("envStage").classList.add("expanded");
+        document.getElementById("envBtn").textContent = "🔒 Konvertni qayta yopish";
+      }, 150);
     }
 
     function deleteScheduled(idx) {
@@ -660,6 +756,80 @@
         alert("Telegram ichida ochilganda barcha tabriklar botga avtomatik saqlanadi!");
       }
     }
+
+    // Festive Top Garland Bulbs
+    const gBox = document.getElementById("garland");
+    const gCols = ["#ffd966", "#ff5e78", "#5ce1e6", "#7ef29d", "#ffb347"];
+    for (let i = 0; i < 13; i++) {
+      const b = document.createElement("div");
+      b.className = "g-bulb";
+      const c = gCols[i % gCols.length];
+      b.style.background = c;
+      b.style.boxShadow = `0 0 12px ${c}`;
+      b.style.animationDelay = (i * 0.14) + "s";
+      gBox.appendChild(b);
+    }
+
+    // Gentle New Year Music Box (Web Audio API — "Jingle Bells" melody)
+    let audioCtx = null, musicTimer = null, musicPlaying = false, noteIdx = 0;
+    const MELODY = [
+      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+      [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+      [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+      [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.25],
+      [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.45], [783.99, 0.55],
+    ];
+    function playNextNote() {
+      if (!musicPlaying || !audioCtx) return;
+      const [freq, dur] = MELODY[noteIdx % MELODY.length];
+      noteIdx++;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 0.95);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur);
+      musicTimer = setTimeout(playNextNote, dur * 1000);
+    }
+    function startMusicAuto() {
+      const btn = document.getElementById("musicBtn");
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!musicPlaying) {
+          musicPlaying = true;
+          btn.textContent = "🔊 Musiqa";
+          btn.classList.add("on");
+          playNextNote();
+        }
+      } catch (e) {}
+    }
+    function toggleMusic() {
+      const btn = document.getElementById("musicBtn");
+      if (!musicPlaying) {
+        startMusicAuto();
+      } else {
+        musicPlaying = false;
+        clearTimeout(musicTimer);
+        btn.textContent = "🔇 Musiqa";
+        btn.classList.remove("on");
+      }
+    }
+    // Sahifa ochilishi bilanoq avtomatik boshlash (+ birinchi teginishda WebView audio qulfini ochish)
+    window.addEventListener("load", startMusicAuto);
+    ["pointerdown", "touchstart", "click"].forEach(ev => {
+      document.addEventListener(ev, () => {
+        if (audioCtx && audioCtx.state === "suspended" && musicPlaying) audioCtx.resume();
+        else if (!audioCtx) startMusicAuto();
+      }, { once: true });
+    });
 
     // Snowfall
     const canvas = document.getElementById("bgSnow");
