@@ -349,6 +349,26 @@
     const NEW_YEAR_TS = new Date("2027-01-01T00:00:00+05:00").getTime();
     const UNLOCK_TS = new Date("2026-12-31T00:00:00+05:00").getTime();
     const params = new URLSearchParams(window.location.search);
+    const uiLang = ["uz", "ru", "en"].includes(params.get("lang")) ? params.get("lang") : "uz";
+
+    const I18N = {
+      uz: { users: "foydalanuvchi", days: "Kun", hours: "Soat", mins: "Daqiqa", secs: "Soniya", t1: "🎄 Archam", t2: "💌 Yasash", t3: "📥 Kelgan", t4: "📖 Qo'llanma", shareTree: "📤 Archamni do'stlarga ulashish", makeCard: "📤 Tayyorlash va Telegramda ulashish" },
+      ru: { users: "пользователей", days: "Дней", hours: "Часов", mins: "Минут", secs: "Секунд", t1: "🎄 Ёлка", t2: "💌 Открытка", t3: "📥 Входящие", t4: "📖 Помощь", shareTree: "📤 Поделиться ёлкой с друзьями", makeCard: "📤 Создать и отправить в Telegram" },
+      en: { users: "users", days: "Days", hours: "Hours", mins: "Mins", secs: "Secs", t1: "🎄 Tree", t2: "💌 Create", t3: "📥 Inbox", t4: "📖 Guide", shareTree: "📤 Share my Wish Tree", makeCard: "📤 Create & Share in Telegram" },
+    }[uiLang];
+
+    document.querySelectorAll(".cd-lbl").forEach((el, idx) => {
+      el.textContent = [I18N.days, I18N.hours, I18N.mins, I18N.secs][idx];
+    });
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    if (tabBtns.length === 4) {
+      tabBtns[0].textContent = I18N.t1;
+      tabBtns[1].textContent = I18N.t2;
+      tabBtns[2].innerHTML = `${I18N.t3} (<span id="rxCnt">0</span>)`;
+      tabBtns[3].textContent = I18N.t4;
+    }
+    const stBtn = document.getElementById("shareTreeBtn");
+    if (stBtn) stBtn.textContent = I18N.shareTree;
 
     function b64DecodeJson(str) {
       try {
@@ -358,7 +378,7 @@
     }
 
     const usersParam = parseInt(params.get("users") || "1", 10);
-    document.getElementById("userCount").textContent = isNaN(usersParam) ? "1" : usersParam.toLocaleString();
+    document.getElementById("userCount").parentElement.innerHTML = `<span class="dot"></span> <span id="userCount">${isNaN(usersParam) ? "1" : usersParam.toLocaleString()}</span> ${I18N.users}`;
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
       document.getElementById("inpFrom").value = tg.initDataUnsafe.user.first_name || "";
     }
@@ -508,8 +528,20 @@
     }
     document.getElementById("rxCnt").textContent = receivedCards.length;
 
+    const reqTab = params.get("tab");
+    if (!openCard && reqTab && ["tree", "card", "inbox", "guide"].includes(reqTab)) {
+      const idxMap = { tree: 0, card: 1, inbox: 2, guide: 3 };
+      switchTab(reqTab, document.querySelectorAll(".tab-btn")[idxMap[reqTab]]);
+    }
+
     function renderInbox() {
       document.getElementById("rxCnt").textContent = receivedCards.length;
+
+    const reqTab = params.get("tab");
+    if (!openCard && reqTab && ["tree", "card", "inbox", "guide"].includes(reqTab)) {
+      const idxMap = { tree: 0, card: 1, inbox: 2, guide: 3 };
+      switchTab(reqTab, document.querySelectorAll(".tab-btn")[idxMap[reqTab]]);
+    }
       const box = document.getElementById("rxList");
       if (!receivedCards.length) {
         box.innerHTML = `<div class="card-box" style="text-align:center;color:#9ec0e8">Hozircha sizga kelgan otkritkalar yo'q.<br/>Do'stlaringiz yuborgan otkritkalar shu yerda saqlanib qoladi!</div>`;
